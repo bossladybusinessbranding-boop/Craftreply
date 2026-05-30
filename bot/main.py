@@ -15,20 +15,62 @@ app = FastAPI()
 
 platform_client = PlatformClient()
 
+# Global client to avoid reconnecting
+_libsql_client = None
+
+def get_libsql_client():
+    global _libsql_client
+    if _libsql_client is None:
+        db_url = os.getenv("TEAM_DB_URL")
+        db_token = os.getenv("TEAM_DB_AUTH_TOKEN")
+        if db_url and db_token:
+            try:
+                import libsql_client
+                _libsql_client = libsql_client.create_client_sync(url=db_url, auth_token=db_token)
+            except ImportError:
+                print("libsql-client not installed, will fallback to CLI")
+            except Exception as e:
+                print(f"Failed to connect to Turso: {e}")
+    return _libsql_client
+
 def run_db_cmd(cmd: str):
-    """Utility to run team-db commands."""
+    """Utility to run database commands."""
+    # 1. Try libsql-client (remote Turso)
+    client = get_libsql_client()
+    if client:
+        try:
+            result = client.execute(cmd)
+            columns = result.columns
+            return [dict(zip(columns, row)) for row in result.rows]
+        except Exception as e:
+            print(f"Turso Sync Error: {e}")
+    
+    # 2. Try team-db CLI (sandbox environment)
     try:
         result = subprocess.run(
             ["team-db", cmd],
             capture_output=True, text=True, check=True
         )
         return json.loads(result.stdout)
-    except subprocess.CalledProcessError as e:
-        print(f"DB Error: {e.stderr}")
-        raise HTTPException(status_code=500, detail="Database error")
-    except Exception as e:
-        print(f"Error: {e}")
-        return []
+    except (subprocess.CalledProcessError, FileNotFoundError, json.JSONDecodeError):
+        # 3. Fallback to local sqlite3
+        import sqlite3
+        db_path = os.getenv("TEAM_DB_PATH", "local.db")
+        try:
+            conn = sqlite3.connect(db_path)
+            conn.row_factory = sqlite3.Row
+            cursor = conn.execute(cmd)
+            if cmd.strip().upper().startswith("SELECT"):
+                rows = cursor.fetchall()
+                return [dict(row) for row in rows]
+            else:
+                conn.commit()
+                return []
+        except Exception as e:
+            print(f"SQLite Fallback Error: {e}")
+            raise HTTPException(status_code=500, detail=f"Database error: {e}")
+        finally:
+            if 'conn' in locals(): conn.close()
 
 def get_profile_from_db(shop_id: str) -> Optional[BusinessProfile]:
     # Use single-quote escaping for safe SQL
@@ -183,3 +225,9 @@ async def etsy_webhook(request: Request, shop_id: str):
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8000)
+/home/engine/.bashrc: line 1: syntax error near unexpected token `('
+/home/engine/.bashrc: line 1: `. /etc/profile.d/workload-containment.shn# ~/.bashrc: executed by bash(1) for non-login shells.'
+/home/engine/.bashrc: line 1: syntax error near unexpected token `('
+/home/engine/.bashrc: line 1: `. /etc/profile.d/workload-containment.shn# ~/.bashrc: executed by bash(1) for non-login shells.'
+/home/engine/.bashrc: line 1: syntax error near unexpected token `('
+/home/engine/.bashrc: line 1: `. /etc/profile.d/workload-containment.shn# ~/.bashrc: executed by bash(1) for non-login shells.'
