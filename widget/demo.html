@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CraftReply Widget Demo</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #fafaf9;
+            color: #1f2937;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 80px 20px;
+            text-align: center;
+        }
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+        p {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            color: #4b5563;
+            max-width: 700px;
+            margin: 0 auto 40px;
+        }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-top: 60px;
+        }
+        .feature-card {
+            background: white;
+            padding: 32px;
+            border-radius: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            text-align: left;
+            border: 1px solid #f3f4f6;
+        }
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+            color: #111827;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #f3e8ff;
+            color: #7c3aed;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <span class="badge">Live Demo</span>
+        <h1>Meet CraftReply</h1>
+        <p>The AI Receptionist that turns your social DMs into sales while you focus on making magic. ✨</p>
+        
+        <div class="features">
+            <div class="feature-card">
+                <h3>Always On</h3>
+                <p>Answering pricing and turnaround questions 24/7, so you don't have to.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Instant Checkout</h3>
+                <p>Sends Stripe payment links directly in the chat to close custom orders fast.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Platform Native</h3>
+                <p>Seamlessly integrates with your Instagram and Etsy shop messages.</p>
+            </div>
+        </div>
+
+        <div style="margin-top: 100px; color: #9ca3af; font-size: 0.875rem;">
+            Click the purple bubble in the bottom right to chat with the CraftReply demo bot!
+        </div>
+    </div>
+
+    <!-- CraftReply Widget Configuration -->
+    <script>
+        window.CraftReplyConfig = {
+            shopId: 'craftreply-demo-site',
+            mock: true,
+            primaryColor: '#7c3aed',
+            accentColor: '#db2777',
+            secondaryColor: '#0d9488',
+            title: 'CraftReply AI',
+            welcomeMessage: 'Hi! I am the CraftReply demo bot. 🧶 Ask me how I can help your crafting business save time!'
+        };
+    </script>
+    <script src="widget.js"></script>
+</body>
+</html>
